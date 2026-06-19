@@ -1299,7 +1299,162 @@
     .footer-brand { grid-column: span 1; }
     .process-steps { grid-template-columns: 1fr; }
   }
+
+  /* ZOOM-INTO-CULIACAN MAP EFFECT */
+  #zoomMap { position: relative; overflow: hidden; }
+
+  .zoom-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .zoom-layer {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 50%;
+  }
+
+  /* Earth / topographic base — animates scale up (zoom in) */
+  .zoom-earth {
+    background:
+      radial-gradient(circle at 50% 45%, rgba(201,168,76,0.18) 0%, transparent 35%),
+      radial-gradient(ellipse at 35% 30%, rgba(60,90,70,0.5) 0%, transparent 40%),
+      radial-gradient(ellipse at 70% 65%, rgba(45,70,90,0.45) 0%, transparent 45%),
+      radial-gradient(ellipse at 55% 55%, rgba(90,75,50,0.4) 0%, transparent 50%),
+      linear-gradient(135deg, #0d1418 0%, #16110a 60%, #0d0d0d 100%);
+    transform: scale(1);
+    transition: transform 3.5s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0.9;
+  }
+
+  #zoomMap.zoomed .zoom-earth { transform: scale(4.5); }
+
+  /* Coordinate grid — fades & scales */
+  .zoom-grid {
+    background-image:
+      linear-gradient(rgba(201,168,76,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.08) 1px, transparent 1px);
+    background-size: 36px 36px;
+    transform: scale(1);
+    opacity: 0;
+    transition: transform 3.5s cubic-bezier(0.16,1,0.3,1), opacity 1.5s ease;
+  }
+
+  #zoomMap.zoomed .zoom-grid { transform: scale(2.2); opacity: 1; }
+
+  /* Expanding rings on the target */
+  .zoom-rings {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+  }
+
+  .zoom-rings span {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 20px; height: 20px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+
+  #zoomMap.zoomed .zoom-rings span { animation: ringPulse 3s ease-out infinite; }
+  #zoomMap.zoomed .zoom-rings span:nth-child(2) { animation-delay: 1s; }
+  #zoomMap.zoomed .zoom-rings span:nth-child(3) { animation-delay: 2s; }
+
+  @keyframes ringPulse {
+    0% { transform: translate(-50%,-50%) scale(0); opacity: 0.8; }
+    100% { transform: translate(-50%,-50%) scale(14); opacity: 0; }
+  }
+
+  /* Pin starts hidden, drops in after zoom completes */
+  #zoomMap .map-pin {
+    position: relative;
+    z-index: 3;
+    opacity: 0;
+    transform: translateY(-30px) scale(0.6);
+    transition: all 0.8s cubic-bezier(0.34,1.56,0.64,1) 2.6s;
+  }
+
+  #zoomMap.zoomed .map-pin {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .zoom-coords {
+    position: absolute;
+    top: 18px; left: 18px;
+    font-family: var(--font-body);
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--gold-muted);
+    z-index: 4;
+    opacity: 0;
+    transition: opacity 1s ease 2.8s;
+  }
+  #zoomMap.zoomed .zoom-coords { opacity: 1; }
+
+  .zoom-hint {
+    position: absolute;
+    top: 18px; right: 18px;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--steel);
+    z-index: 4;
+    border: 1px solid var(--glass-border);
+    padding: 5px 10px;
+    opacity: 0;
+    transition: opacity 1s ease 3s;
+  }
+  #zoomMap.zoomed .zoom-hint { opacity: 1; }
+
+
+  /* REAL MAP OVERLAY */
+  #leafletMap { background: #0d0d0d; }
+  .leaflet-control-attribution { font-size: 8px !important; opacity: 0.4; }
+  .leaflet-control-zoom { display: none !important; }
+
+  .map-vignette {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, transparent 30%, rgba(10,10,10,0.55) 100%);
+  }
+
+  .map-marker-overlay {
+    position: absolute; inset: 0; z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+
+  #zoomMap .map-pin {
+    position: relative; text-align: center;
+    opacity: 0; transform: translateY(-20px) scale(0.7);
+    transition: all 0.8s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  #zoomMap.zoomed .map-pin { opacity: 1; transform: translateY(0) scale(1); }
+
+  #zoomMap .zoom-coords {
+    position: absolute; top: 18px; left: 18px; z-index: 4;
+    font-family: var(--font-body); font-size: 0.6rem; letter-spacing: 0.15em;
+    color: var(--gold-light); text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  }
+  #zoomMap .zoom-hint {
+    position: absolute; top: 18px; right: 18px; z-index: 4;
+    font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--white); border: 1px solid rgba(255,255,255,0.25);
+    padding: 5px 10px; background: rgba(0,0,0,0.35); backdrop-filter: blur(4px);
+  }
+  #zoomMap .location-badge { z-index: 4; }
+
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
 
@@ -1400,15 +1555,19 @@
     <br>
     <a href="https://wa.me/526679953044" target="_blank" class="btn-primary" style="margin-top:24px;display:inline-block;">📍 Agendar Visita</a>
   </div>
-  <div class="location-map">
-    <div class="location-map-inner">
+  <div class="location-map" id="zoomMap">
+    <div id="leafletMap" style="position:absolute;inset:0;z-index:1;filter:grayscale(0.3) brightness(0.78) contrast(1.05) sepia(0.12);"></div>
+    <div class="map-vignette"></div>
+    <div class="map-marker-overlay">
       <div class="map-pin">
         <div class="map-pin-dot"></div>
         <div class="map-pin-label">Culiacán</div>
         <div class="map-pin-sub">Sinaloa, México</div>
       </div>
-      <div class="location-badge">📞 667 995 3044</div>
     </div>
+    <div class="zoom-coords">24.8091° N · 107.3940° W</div>
+    <div class="location-badge"><a href="tel:6679953044" style="color:inherit;text-decoration:none;">📞 667 995 3044</a></div>
+    <div class="zoom-hint">Zona de servicio</div>
   </div>
 </section>
 
@@ -1915,6 +2074,40 @@
       icon.style.transform = 'rotate(90deg)';
       el.style.borderColor = 'var(--gold-muted)';
     }
+  }
+
+
+  // REAL ZOOM-INTO-CULIACAN MAP
+  let chMap = null, chZoomDone = false;
+  function initChMap() {
+    if (chMap) return;
+    chMap = L.map('leafletMap', {
+      zoomControl: false, attributionControl: true, dragging: false,
+      scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false,
+      keyboard: false, touchZoom: false, fadeAnimation: true, zoomAnimation: true
+    }).setView([23.6345, -102.5528], 4); // start: all of Mexico
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '© OpenStreetMap'
+    }).addTo(chMap);
+  }
+
+  const zoomMap = document.getElementById('zoomMap');
+  if (zoomMap) {
+    const zoomObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          initChMap();
+          setTimeout(() => { chMap.invalidateSize(); }, 100);
+          if (!chZoomDone) {
+            chZoomDone = true;
+            // animate: Mexico -> Sinaloa -> Culiacan city
+            setTimeout(() => chMap.flyTo([24.8091, -107.3940], 13, { duration: 4.5, easeLinearity: 0.18 }), 600);
+            setTimeout(() => zoomMap.classList.add('zoomed'), 4200);
+          }
+        }
+      });
+    }, { threshold: 0.4 });
+    zoomObs.observe(zoomMap);
   }
 
   // NAV SCROLL
